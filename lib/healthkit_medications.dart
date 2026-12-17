@@ -60,7 +60,7 @@ class HealthKitMedications {
     bool? isArchived,
     bool? hasSchedule,
     int? limit,
-  }) {
+  }) async {
     _checkLimit(limit);
     return _platform.getMedications(
       isArchived: isArchived,
@@ -81,7 +81,7 @@ class HealthKitMedications {
     Iterable<String> medicationIds = const [],
     Iterable<DoseLogStatus> statuses = const [],
     int? limit,
-  }) {
+  }) async {
     if (end.isBefore(start)) {
       throw ArgumentError.value(end, 'end', 'must not be before start');
     }

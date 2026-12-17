@@ -55,3 +55,8 @@ GitHub: mizou-co-jp/healthkit_medications（**private**）。作業枝 `dev`。f
 3. 公開する回に: リポジトリを public にする → pub.dev に初回だけ手元で `dart pub publish`
    → 発行元を mizou.co.jp に移す → pub.dev の Admin で自動公開（タグ `v{{version}}`）を有効にする。
    以後は version を上げて `v<版>` タグを push すれば公開される（speech_analyzer と同じ）。
+
+## 2026-12-17 親のコードレビューで直したこと
+- 薬の id：NSKeyedArchiver のバイト列が同じ値で一致する保証が無いので、iOS 側で一度送った識別子を覚え、`isEqual` が真なら同じ文字列を返すようにした（`ConceptId`）。同じ起動の中では記録と薬が必ず結び付く。起動をまたいで同じ文字列になるかは実データで要確認
+- example：起動時は「使えるか」だけ確かめ、読み込みは Allow か Reload を押してから（最初の呼び出しが返らないと Allow が押せず固まっていた）。想定外の例外も画面に出す
+- `getMedications` / `getDoseEvents` の引数の誤りを、同期の throw ではなく失敗した Future で返す

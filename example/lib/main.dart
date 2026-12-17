@@ -22,7 +22,9 @@ class _MedicationsPageState extends State<MedicationsPage> {
   @override
   void initState() {
     super.initState();
-    _run(_load);
+    // Only check availability at launch. Reading waits until the person taps
+    // Allow (or Reload), so a slow first HealthKit call cannot lock the page.
+    _run(() async => _availability = await _meds.availability());
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -31,6 +33,8 @@ class _MedicationsPageState extends State<MedicationsPage> {
       await action();
     } on HealthKitMedicationsException catch (e) {
       _message = e.toString();
+    } catch (e) {
+      _message = 'Error: $e';
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -74,9 +78,18 @@ class _MedicationsPageState extends State<MedicationsPage> {
           ListTile(
             title: Text('Availability: ${_availability?.name ?? '…'}'),
             subtitle: _message == null ? null : Text(_message!),
-            trailing: FilledButton(
-              onPressed: available && !_busy ? () => _run(_allow) : null,
-              child: const Text('Allow'),
+            trailing: Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton(
+                  onPressed: available && !_busy ? () => _run(_load) : null,
+                  child: const Text('Reload'),
+                ),
+                FilledButton(
+                  onPressed: available && !_busy ? () => _run(_allow) : null,
+                  child: const Text('Allow'),
+                ),
+              ],
             ),
           ),
           const _Header('Medications'),

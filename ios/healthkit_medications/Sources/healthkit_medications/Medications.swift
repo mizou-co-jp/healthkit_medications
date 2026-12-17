@@ -179,17 +179,34 @@ enum Medications {
 }
 
 /// HKHealthConceptIdentifier has no public string form, so it travels to Dart
-/// as its secure-coded archive in base64. The same concept always encodes to
-/// the same string, which lets Dart match dose events to medications and send
-/// the id back to filter dose events.
+/// as its secure-coded archive in base64.
+///
+/// Apple does not promise that two equal identifiers archive to the same
+/// bytes, so the plugin also remembers every identifier it has sent: an
+/// identifier that is `isEqual` to one already sent gets the same string
+/// back. That keeps `MedicationDoseEvent.medicationId` equal to
+/// `Medication.id` within a run, and decoding a known string returns the
+/// remembered identifier.
 @available(iOS 26.0, *)
 enum ConceptId {
+  private static let lock = NSLock()
+  nonisolated(unsafe) private static var known: [(id: HKHealthConceptIdentifier, token: String)] = []
+
   static func encode(_ id: HKHealthConceptIdentifier) throws -> String {
-    try NSKeyedArchiver.archivedData(withRootObject: id, requiringSecureCoding: true)
+    lock.lock()
+    defer { lock.unlock() }
+    if let hit = known.first(where: { $0.id.isEqual(id) }) { return hit.token }
+    let token = try NSKeyedArchiver.archivedData(withRootObject: id, requiringSecureCoding: true)
       .base64EncodedString()
+    known.append((id, token))
+    return token
   }
 
   static func decode(_ value: String) throws -> HKHealthConceptIdentifier {
+    lock.lock()
+    let hit = known.first(where: { $0.token == value })?.id
+    lock.unlock()
+    if let hit { return hit }
     guard let data = Data(base64Encoded: value),
       let id = try NSKeyedUnarchiver.unarchivedObject(
         ofClass: HKHealthConceptIdentifier.self, from: data)
