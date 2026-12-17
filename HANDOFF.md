@@ -60,3 +60,7 @@ GitHub: mizou-co-jp/healthkit_medications（**private**）。作業枝 `dev`。f
 - 薬の id：NSKeyedArchiver のバイト列が同じ値で一致する保証が無いので、iOS 側で一度送った識別子を覚え、`isEqual` が真なら同じ文字列を返すようにした（`ConceptId`）。同じ起動の中では記録と薬が必ず結び付く。起動をまたいで同じ文字列になるかは実データで要確認
 - example：起動時は「使えるか」だけ確かめ、読み込みは Allow か Reload を押してから（最初の呼び出しが返らないと Allow が押せず固まっていた）。想定外の例外も画面に出す
 - `getMedications` / `getDoseEvents` の引数の誤りを、同期の throw ではなく失敗した Future で返す
+
+## 2026-12-17 公開
+- iPhone（iOS 26、dev_mizou 1.0.3(9)）で実データを確認：薬 1 件（カプセル）と服薬記録 1 件（taken）が出て、記録の行に薬の名前が出た＝id の結び付きは同じ起動内で成立。起動をまたいだ一致は未確認
+- リポジトリを public にし、0.1.0 を手元から pub.dev に公開。pub.dev の自動公開（GitHub Actions・タグ v{{version}}）を有効化済み。次の版からはタグの push だけで出る
