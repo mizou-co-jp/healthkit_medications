@@ -60,3 +60,7 @@ GitHub: mizou-co-jp/healthkit_medications（**private**）。作業枝 `dev`。f
 - 薬の id：NSKeyedArchiver のバイト列が同じ値で一致する保証が無いので、iOS 側で一度送った識別子を覚え、`isEqual` が真なら同じ文字列を返すようにした（`ConceptId`）。同じ起動の中では記録と薬が必ず結び付く。起動をまたいで同じ文字列になるかは実データで要確認
 - example：起動時は「使えるか」だけ確かめ、読み込みは Allow か Reload を押してから（最初の呼び出しが返らないと Allow が押せず固まっていた）。想定外の例外も画面に出す
 - `getMedications` / `getDoseEvents` の引数の誤りを、同期の throw ではなく失敗した Future で返す
+
+## 2026-12-17 dev_mizou で TestFlight（枝 `devmizou-testflight`、tasks#467）
+- example を Bundle ID `jp.co.mizou.devmizou`・表示名 dev_mizou で 1.0.3 (9) として入稿（この枝だけ。dev には入れない）。審査には出さない。実機で薬の名前・服薬記録・id の一致を確認する
+- 入稿で `NSHealthUpdateUsageDescription` が無いと 90683 で落ちた。example に追加済み。**この部品を使うアプリも、書き込みを使わなくても entitlement がある限りこのキーが要る**（README に書くか要検討）
