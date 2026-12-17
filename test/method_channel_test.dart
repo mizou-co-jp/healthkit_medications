@@ -116,7 +116,8 @@ void main() {
     expect(dose.scheduledDoseQuantity, 1.0);
     expect(dose.startDate, taken);
 
-    final args = calls.single.arguments as Map;
+    expect(calls.map((c) => c.method), ['getMedications', 'getDoseEvents']);
+    final args = calls.last.arguments as Map;
     expect(args['start'], DateTime(2026, 12).millisecondsSinceEpoch);
     expect(args['medicationIds'], ['abc']);
     expect(args['statuses'], ['taken']);
