@@ -1,59 +1,123 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
-
-import 'package:flutter/services.dart';
 import 'package:healthkit_medications/healthkit_medications.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+void main() => runApp(const MaterialApp(home: MedicationsPage()));
 
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+/// Allow → list medications → show the last 30 days of dose events.
+class MedicationsPage extends StatefulWidget {
+  const MedicationsPage({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
+  State<MedicationsPage> createState() => _MedicationsPageState();
 }
 
-class _MyAppState extends State<MyApp> {
-  String _platformVersion = 'Unknown';
-  final _healthkitMedicationsPlugin = HealthkitMedications();
+class _MedicationsPageState extends State<MedicationsPage> {
+  final _meds = HealthKitMedications();
+  MedicationsAvailability? _availability;
+  List<Medication> _medications = const [];
+  List<MedicationDoseEvent> _doses = const [];
+  String? _message;
+  bool _busy = false;
 
   @override
   void initState() {
     super.initState();
-    initPlatformState();
+    _run(_load);
   }
 
-  // Platform messages are asynchronous, so we initialize in an async method.
-  Future<void> initPlatformState() async {
-    String platformVersion;
-    // Platform messages may fail, so we use a try/catch PlatformException.
-    // We also handle the message potentially returning null.
+  Future<void> _run(Future<void> Function() action) async {
+    setState(() => _busy = true);
     try {
-      platformVersion =
-          await _healthkitMedicationsPlugin.getPlatformVersion() ?? 'Unknown platform version';
-    } on PlatformException {
-      platformVersion = 'Failed to get platform version.';
+      await action();
+    } on HealthKitMedicationsException catch (e) {
+      _message = e.toString();
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
+  }
 
-    // If the widget was removed from the tree while the asynchronous platform
-    // message was in flight, we want to discard the reply rather than calling
-    // setState to update our non-existent appearance.
-    if (!mounted) return;
+  Future<void> _load() async {
+    _availability = await _meds.availability();
+    final medications = await _meds.getMedications();
+    final now = DateTime.now();
+    final doses = await _meds.getDoseEvents(
+      start: now.subtract(const Duration(days: 30)),
+      end: now,
+    );
+    _medications = medications.items;
+    _doses = doses.items;
+    _message = medications.isAvailable
+        ? '${_medications.length} medications, ${_doses.length} doses (30 days)'
+        : 'Not available: ${medications.availability.name}';
+  }
 
-    setState(() {
-      _platformVersion = platformVersion;
-    });
+  Future<void> _allow() async {
+    final result = await _meds.requestAuthorization();
+    _message = result.completed ? 'Sheet completed' : 'Sheet not completed';
+    await _load();
+  }
+
+  String _medicationName(String id) {
+    for (final m in _medications) {
+      if (m.id == id) return m.name;
+    }
+    return 'Unknown medication';
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Plugin example app')),
-        body: Center(child: Text('Running on: $_platformVersion\n')),
+    final available = _availability?.isAvailable ?? false;
+    return Scaffold(
+      appBar: AppBar(title: const Text('HealthKit Medications')),
+      body: ListView(
+        children: [
+          ListTile(
+            title: Text('Availability: ${_availability?.name ?? '…'}'),
+            subtitle: _message == null ? null : Text(_message!),
+            trailing: FilledButton(
+              onPressed: available && !_busy ? () => _run(_allow) : null,
+              child: const Text('Allow'),
+            ),
+          ),
+          const _Header('Medications'),
+          for (final m in _medications)
+            ListTile(
+              leading: const Icon(Icons.medication),
+              title: Text(m.name),
+              subtitle: Text(
+                '${m.generalForm.name}'
+                '${m.hasSchedule ? ' · scheduled' : ''}'
+                '${m.isArchived ? ' · archived' : ''}',
+              ),
+            ),
+          const _Header('Doses (last 30 days)'),
+          for (final d in _doses)
+            ListTile(
+              leading: Icon(
+                d.logStatus == DoseLogStatus.taken
+                    ? Icons.check_circle
+                    : Icons.radio_button_unchecked,
+              ),
+              title: Text(_medicationName(d.medicationId)),
+              subtitle: Text(
+                '${d.logStatus.name} · ${d.startDate}'
+                '${d.doseQuantity == null ? '' : ' · ${d.doseQuantity} ${d.unit}'}',
+              ),
+            ),
+        ],
       ),
     );
   }
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
 }
