@@ -1,29 +1,27 @@
 #
-# To learn more about a Podspec see http://guides.cocoapods.org/syntax/podspec.html.
 # Run `pod lib lint healthkit_medications.podspec` to validate before publishing.
 #
 Pod::Spec.new do |s|
   s.name             = 'healthkit_medications'
-  s.version          = '0.0.1'
-  s.summary          = 'A new Flutter plugin project.'
+  s.version          = '0.1.0'
+  s.summary          = 'Read-only Flutter access to the iOS 26 HealthKit Medications API.'
   s.description      = <<-DESC
-A new Flutter plugin project.
+Read-only Flutter access to the iOS 26 HealthKit Medications API
+(HKUserAnnotatedMedication and HKMedicationDoseEvent).
                        DESC
-  s.homepage         = 'http://example.com'
+  s.homepage         = 'https://github.com/mizou-co-jp/healthkit_medications'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Your Company' => 'email@example.com' }
+  s.author           = { 'mizou' => 'https://github.com/mizou-co-jp' }
   s.source           = { :path => '.' }
-  s.source_files = 'healthkit_medications/Sources/healthkit_medications/**/*'
+  s.source_files = 'healthkit_medications/Sources/healthkit_medications/**/*.swift'
   s.dependency 'Flutter'
+  s.frameworks = 'HealthKit'
+  # Links on iOS 15; the medications API itself is used only on iOS 26 and later.
   s.platform = :ios, '15.0'
 
   # Flutter.framework does not contain a i386 slice.
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }
-  s.swift_version = '5.0'
+  s.swift_version = '5.9'
 
-  # If your plugin requires a privacy manifest, for example if it uses any
-  # required reason APIs, update the PrivacyInfo.xcprivacy file to describe your
-  # plugin's privacy impact, and then uncomment this line. For more information,
-  # see https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
-  # s.resource_bundles = {'healthkit_medications_privacy' => ['healthkit_medications/Sources/healthkit_medications/PrivacyInfo.xcprivacy']}
+  s.resource_bundles = {'healthkit_medications_privacy' => ['healthkit_medications/Sources/healthkit_medications/PrivacyInfo.xcprivacy']}
 end
