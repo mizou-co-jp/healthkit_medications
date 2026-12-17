@@ -28,6 +28,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>This test app does not write to the Health app. The entitlement requires this description.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Shows the medications and doses you choose to share from the Health app.</string>
 	<key>UIApplicationSceneManifest</key>
