@@ -47,8 +47,16 @@ flutter pub add healthkit_medications
 
    The plugin checks this key before showing the permission sheet and throws
    `HealthKitMedicationsException` with code `missingUsageDescription` instead
-   of letting HealthKit crash the app. `NSHealthUpdateUsageDescription` is not
-   needed because nothing is written.
+   of letting HealthKit crash the app.
+
+   App Store Connect also rejects the upload (error 90683) unless
+   `NSHealthUpdateUsageDescription` is present too, even though this plugin
+   never writes. Add it with an honest sentence:
+
+   ```xml
+   <key>NSHealthUpdateUsageDescription</key>
+   <string>This app does not write health data.</string>
+   ```
 
 ## Usage
 
